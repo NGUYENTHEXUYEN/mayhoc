@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Boston House Price Predictor</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #e3f2fd, #f8f9fa);
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .card-width {
+      max-width: 850px;
+      border-radius: 16px;
+    }
+
+    .card-body {
+      padding: 2.5rem;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #0d6efd;
+    }
+
+    .form-label {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .form-control {
+      border-radius: 10px;
+      border: 1px solid #d0d7de;
+      font-size: 0.9rem;
+    }
+
+    .form-control:focus {
+      border-color: #0d6efd;
+      box-shadow: 0 0 0 0.15rem rgba(13, 110, 253, 0.25);
+    }
+
+    .btn {
+      border-radius: 10px;
+      font-weight: 600;
+      transition: all 0.2s ease-in-out;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .sample-buttons {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .form-text {
+      font-size: 0.75rem;
+    }
+
+    hr {
+      margin: 2rem 0;
+    }
+
+    footer {
+      font-size: 0.8rem;
+      color: #6c757d;
+      text-align: center;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container py-5">
+    <div class="card shadow-lg mx-auto card-width">
+      <div class="card-body">
+        <h1 class="text-center mb-3">🏡 Dự đoán giá nhà - Boston</h1>
+        <p class="text-muted text-center mb-4">Nhập các thuộc tính của ngôi nhà để dự đoán giá trung bình (MEDV).</p>
+
+        <form method="post" action="/predict" id="predict-form">
+          <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+            <div class="sample-buttons">
+              <button type="button" id="fill-sample" class="btn btn-outline-success btn-sm">✨ Dùng mẫu</button>
+              <button type="button" id="clear-sample" class="btn btn-outline-secondary btn-sm">🗑 Xóa mẫu</button>
+            </div>
+            <div class="text-muted small mt-2 mt-md-0">👉 Bạn có thể chỉnh từng trường sau khi dùng mẫu.</div>
+          </div>
+
+          <div class="row gx-3 gy-3">
+            {% for feat in features %}
+            <div class="col-md-6">
+              <label class="form-label">{{ feat }}</label>
+              <input name="{{ feat }}" type="text" class="form-control" placeholder="Nhập {{ feat }}">
+              {% if labels and feat in labels %}
+              <div class="form-text">{{ labels[feat] }}</div>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="d-flex justify-content-center mt-4">
+            <button class="btn btn-primary px-4 py-2" type="submit">🚀 Dự đoán</button>
+          </div>
+        </form>
+
+        <hr />
+        <p class="small text-center text-muted">Nếu để trống, hệ thống có thể dùng giá trị trung bình mặc định.</p>
+      </div>
+    </div>
+    <footer>
+      © 2025 Boston Housing Predictor - Demo Flask App
+    </footer>
+  </div>
+</body>
+
+<script>
+  const samples = {{ samples | tojson | safe }};
+
+  function fillSample() {
+    for (const key in samples) {
+      const el = document.querySelector(`[name="${key}"]`);
+      if (el) el.value = samples[key];
+    }
+  }
+
+  function clearSample() {
+    const inputs = document.querySelectorAll('#predict-form input[name]');
+    inputs.forEach(i => i.value = '');
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('fill-sample').addEventListener('click', fillSample);
+    document.getElementById('clear-sample').addEventListener('click', clearSample);
+  });
+</script>
+
+</html>

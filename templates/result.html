@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kết quả dự đoán</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #f0f4ff, #e6f7f1);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .result-card {
+      border-radius: 1rem;
+      padding: 2rem;
+      max-width: 500px;
+      background: #fff;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+      animation: fadeIn 0.6s ease-in-out;
+    }
+
+    h2 {
+      font-weight: 700;
+      color: #333;
+    }
+
+    .price-highlight {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #28a745;
+    }
+
+    .btn-custom {
+      border-radius: 50px;
+      padding: 0.6rem 1.5rem;
+      font-weight: 500;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(15px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="result-card text-center">
+    <h2 class="mb-3">🎯 Kết quả dự đoán</h2>
+    <p class="lead">Giá trung bình dự đoán:</p>
+    <div class="price-highlight">{{ price }} (k$)</div>
+    <a href="/" class="btn btn-outline-primary btn-custom mt-4">🔄 Dự đoán tiếp</a>
+  </div>
+</body>
+
+</html>
