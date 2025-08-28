@@ -1,10 +1,7 @@
-from flask import Flask, render_template, request, jsonify
+import streamlit as st
 import numpy as np
 import pickle
 import os
-import traceback
-
-app = Flask(__name__)
 
 # ===========================
 # Config
@@ -54,20 +51,18 @@ MODEL_PATH = os.path.join(os.path.dirname(__file__), 'model.pkl')
 # Helper functions
 # ===========================
 
+@st.cache_resource
 def load_model():
     if not os.path.exists(MODEL_PATH):
         return None
     with open(MODEL_PATH, 'rb') as f:
         return pickle.load(f)
 
-
 model = load_model()
 
-
 def predict_price(values):
-    """Predict house price from feature values (list or dict)."""
     if model is None:
-        raise ValueError("Model not found. Run save_model.py to create model.pkl")
+        raise ValueError("Model not found. Hãy train model và lưu model.pkl trước")
 
     if isinstance(values, dict):
         values = [float(values.get(feat, 0.0)) for feat in FEATURE_NAMES]
@@ -78,51 +73,29 @@ def predict_price(values):
 
 
 # ===========================
-# Routes
+# Streamlit App
 # ===========================
 
-@app.route('/', methods=['GET'])
-def index():
-    return render_template(
-        'index.html',
-        features=FEATURE_NAMES,
-        labels=FEATURE_LABELS,
-        samples=SAMPLE_VALUES
-    )
+st.set_page_config(page_title="Dự đoán giá nhà", layout="centered")
 
+st.title("🏠 Dự đoán giá nhà Boston")
 
-@app.route('/predict', methods=['POST'])
-def predict_form():
+st.write("Nhập thông tin các đặc trưng để dự đoán:")
+
+with st.form("prediction_form"):
+    inputs = {}
+    cols = st.columns(2)
+    for i, feat in enumerate(FEATURE_NAMES):
+        label = FEATURE_LABELS.get(feat, feat)
+        default = SAMPLE_VALUES.get(feat, 0.0)
+        with cols[i % 2]:
+            inputs[feat] = st.number_input(label, value=float(default))
+
+    submitted = st.form_submit_button("🔮 Dự đoán")
+
+if submitted:
     try:
-        values = []
-        for feat in FEATURE_NAMES:
-            raw = request.form.get(feat, '').strip()
-            val = float(raw) if raw else 0.0
-            values.append(val)
-
-        price = predict_price(values)
-        return render_template('result.html', price=price)
-
+        price = predict_price(inputs)
+        st.success(f"💰 Giá nhà dự đoán: **{price:,.2f}** (ngàn USD)")
     except Exception as e:
-        print(traceback.format_exc())
-        return render_template('error.html', message=str(e))
-
-
-@app.route('/api/predict', methods=['POST'])
-def predict_api():
-    """JSON API for predictions"""
-    try:
-        data = request.get_json(force=True)
-        price = predict_price(data)
-        return jsonify({"predicted_price": price})
-    except Exception as e:
-        print(traceback.format_exc())
-        return jsonify({"error": str(e)}), 400
-
-
-# ===========================
-# Main
-# ===========================
-
-if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+        st.error(f"Lỗi: {e}")
